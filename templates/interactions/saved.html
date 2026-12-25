@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Saved Posts — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Saved Posts</h1>
+    <a href="{% url 'posts:explore' %}" class="btn btn-secondary btn-sm">Explore More</a>
+</div>
+
+{% for post in posts %}
+    {% include 'partials/post_card.html' with post=post %}
+{% empty %}
+    <div class="empty-state">
+        <h3>No saved posts yet</h3>
+        <p>Bookmark posts you want to revisit anytime.</p>
+        <a href="{% url 'posts:explore' %}" class="btn btn-primary">Explore Posts</a>
+    </div>
+{% endfor %}
+{% endblock %}

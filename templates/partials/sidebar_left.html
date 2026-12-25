@@ -1,0 +1,48 @@
+{% load static %}
+<aside class="sidebar-left" id="sidebarLeft">
+    <div class="sidebar-brand">
+        <a href="{% url 'posts:feed' %}" class="brand-logo">
+            <img src="{% static 'img/alphabook-logo.svg' %}" alt="Alphabook" class="brand-mark-img" width="34" height="34">
+            <span>Alphabook</span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <a href="{% url 'posts:feed' %}" class="nav-item {% if request.resolver_match.url_name == 'feed' %}active{% endif %}">
+            <i data-lucide="home"></i> Home
+        </a>
+        <a href="{% url 'posts:explore' %}" class="nav-item {% if request.resolver_match.url_name == 'explore' %}active{% endif %}">
+            <i data-lucide="compass"></i> Explore
+        </a>
+        <a href="{% url 'posts:search' %}" class="nav-item {% if request.resolver_match.url_name == 'search' %}active{% endif %}">
+            <i data-lucide="search"></i> Search
+        </a>
+        <a href="{% url 'posts:create' %}" class="nav-item {% if request.resolver_match.url_name == 'create' %}active{% endif %}">
+            <i data-lucide="plus-square"></i> Create Post
+        </a>
+        <a href="{% url 'notifications:list' %}" class="nav-item {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}">
+            <i data-lucide="bell"></i> Notifications
+            {% if unread_notifications_count > 0 %}
+                <span class="nav-badge" id="navUnreadBadge">{{ unread_notifications_count }}</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'interactions:saved_posts' %}" class="nav-item {% if request.resolver_match.url_name == 'saved_posts' %}active{% endif %}">
+            <i data-lucide="bookmark"></i> Saved Posts
+        </a>
+        <a href="{% url 'profiles:detail' username=user.username %}" class="nav-item {% if request.resolver_match.app_name == 'profiles' and request.resolver_match.url_name == 'detail' %}active{% endif %}">
+            <i data-lucide="user"></i> My Profile
+        </a>
+        <a href="{% url 'accounts:settings' %}" class="nav-item {% if request.resolver_match.app_name == 'accounts' %}active{% endif %}">
+            <i data-lucide="settings"></i> Settings
+        </a>
+
+        <hr class="sidebar-divider">
+
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-item">
+                <i data-lucide="log-out"></i> Logout
+            </button>
+        </form>
+    </nav>
+</aside>

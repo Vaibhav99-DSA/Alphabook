@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Explore — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Explore</h1>
+    <a href="{% url 'posts:search' %}" class="btn btn-secondary btn-sm">Search</a>
+</div>
+
+<div class="explore-grid">
+    {% for post in posts %}
+        <article class="card explore-card">
+            <div class="post-header" style="margin-bottom:4px;">
+                <a href="{% url 'profiles:detail' username=post.author.username %}" class="post-author">
+                    {% include 'partials/avatar.html' with profile_user=post.author size='sm' %}
+                    <div style="min-width:0;">
+                        <span class="post-author-name">{{ post.author.profile.display_name }}</span>
+                        <span class="post-meta">@{{ post.author.username }}</span>
+                    </div>
+                </a>
+            </div>
+            {% if post.image %}
+                <a href="{% url 'posts:detail' pk=post.pk %}">
+                    <img src="{{ post.image.url }}" alt="Post by {{ post.author.username }}" class="explore-card-img">
+                </a>
+            {% endif %}
+            {% if post.caption %}
+                <p style="margin:0; font-size:14px;">{{ post.caption|truncatechars:140 }}</p>
+            {% endif %}
+            <div class="post-actions" style="margin-top:auto; padding-top:8px;">
+                <div class="post-actions-left">
+                    <span class="text-muted text-sm"><i data-lucide="heart" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> {{ post.likes_count }}</span>
+                    <span class="text-muted text-sm" style="margin-left:10px;"><i data-lucide="message-circle" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> {{ post.comments_count }}</span>
+                </div>
+                <a href="{% url 'posts:detail' pk=post.pk %}" class="text-sm"><strong>View &rarr;</strong></a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state" style="grid-column:1 / -1;">
+            <h3>Nothing to explore yet</h3>
+            <p>Be the first to share a post with Alphabook!</p>
+            <a href="{% url 'posts:create' %}" class="btn btn-primary">Create Post</a>
+        </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Explore pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next</a>
+        {% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

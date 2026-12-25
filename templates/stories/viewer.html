@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}@{{ story.author.username }}'s Story — Alphabook{% endblock %}
+
+{% block body %}
+<div class="story-viewer-backdrop"
+     id="storyViewer"
+     data-next-url="{{ next_url|default:'' }}"
+     data-prev-url="{{ prev_url|default:'' }}"
+     data-close-url="{% url 'posts:feed' %}"
+     data-duration="6000">
+
+    <!-- Top Brand / Close Bar -->
+    <div class="story-viewer-topbar">
+        <a href="{% url 'posts:feed' %}" class="story-viewer-brand">
+            <img src="{% static 'img/alphabook-logo.svg' %}" alt="Alphabook" width="28" height="28">
+            <span>Alphabook</span>
+        </a>
+        <a href="{% url 'posts:feed' %}" class="story-close-btn" aria-label="Close story viewer">
+            <i data-lucide="x"></i>
+        </a>
+    </div>
+
+    <!-- Previous Button -->
+    {% if prev_url %}
+        <a href="{{ prev_url }}" class="story-nav-btn story-nav-prev" aria-label="Previous story">
+            <i data-lucide="chevron-left"></i>
+        </a>
+    {% endif %}
+
+    <!-- Main Story Frame -->
+    <div class="story-viewer-stage" id="storyStage">
+        <!-- Progress Bars -->
+        <div class="story-progress-row" aria-hidden="true">
+            {% for s in author_stories %}
+                <div class="story-progress-track">
+                    <div class="story-progress-fill {% if forloop.counter0 < current_index %}is-complete{% elif forloop.counter0 == current_index %}is-active{% endif %}"
+                         {% if forloop.counter0 == current_index %}id="activeStoryProgress"{% endif %}></div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Author Header -->
+        <div class="story-stage-header">
+            <a href="{% url 'profiles:detail' username=story.author.username %}" class="story-stage-author">
+                {% include 'partials/avatar.html' with profile_user=story.author size='sm' %}
+                <div class="story-stage-author-info">
+                    <span class="story-stage-username">
+                        @{{ story.author.username }}
+                        {% if story.is_demo %}
+                            <span class="story-demo-badge">Demo</span>
+                        {% endif %}
+                    </span>
+                    <span class="story-stage-time">{{ story.created_at|timesince }} ago</span>
+                </div>
+            </a>
+
+            <div class="story-stage-actions">
+                <button type="button" class="story-icon-btn" id="storyPauseBtn" aria-label="Pause story">
+                    <i data-lucide="pause"></i>
+                </button>
+                {% if is_owner %}
+                    <form method="post" action="{% url 'stories:delete' pk=story.pk %}" onsubmit="return confirm('Delete this story permanently?');">
+                        {% csrf_token %}
+                        <button type="submit" class="story-icon-btn story-delete-btn" aria-label="Delete story" title="Delete story">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Story Image -->
+        <div class="story-media-wrap">
+            <img src="{{ story.image.url }}" alt="{{ story.caption|default:'Story' }}" class="story-media-img">
+        </div>
+
+        <!-- Tap zones for mobile/desktop -->
+        {% if prev_url %}
+            <a href="{{ prev_url }}" class="story-tap-zone story-tap-left" aria-label="Previous story"></a>
+        {% endif %}
+        {% if next_url %}
+            <a href="{{ next_url }}" class="story-tap-zone story-tap-right" aria-label="Next story"></a>
+        {% endif %}
+
+        <!-- Bottom Caption & Owner Views Bar -->
+        <div class="story-stage-footer">
+            {% if story.caption %}
+                <p class="story-caption">{{ story.caption }}</p>
+            {% endif %}
+
+            {% if is_owner %}
+                <button type="button" class="story-views-toggle" id="storyViewsToggle">
+                    <i data-lucide="eye" style="width:16px;height:16px;"></i>
+                    <span>{{ views_count }} view{{ views_count|pluralize }}</span>
+                </button>
+            {% endif %}
+        </div>
+
+        {% if is_owner %}
+            <div class="story-viewers-panel" id="storyViewersPanel" hidden>
+                <div class="story-viewers-header">
+                    <strong>Viewers ({{ views_count }})</strong>
+                    <button type="button" id="storyViewersClose" aria-label="Close viewers list">&times;</button>
+                </div>
+                <div class="story-viewers-list">
+                    {% for view in viewers %}
+                        <a href="{% url 'profiles:detail' username=view.viewer.username %}" class="story-viewer-row">
+                            {% include 'partials/avatar.html' with profile_user=view.viewer size='sm' %}
+                            <div>
+                                <div class="story-viewer-name">{{ view.viewer.profile.display_name }}</div>
+                                <div class="story-viewer-handle">@{{ view.viewer.username }} &bull; {{ view.viewed_at|timesince }} ago</div>
+                            </div>
+                        </a>
+                    {% empty %}
+                        <p class="story-viewers-empty">No views yet. Share your story with the community!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Next Button -->
+    {% if next_url %}
+        <a href="{{ next_url }}" class="story-nav-btn story-nav-next" aria-label="Next story">
+            <i data-lucide="chevron-right"></i>
+        </a>
+    {% endif %}
+</div>
+{% endblock %}

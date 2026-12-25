@@ -1,0 +1,50 @@
+<aside class="sidebar-right">
+    <div class="card">
+        <h3 class="widget-title">Suggested Users</h3>
+        {% if suggested_users %}
+            {% for suggested in suggested_users %}
+                <div class="suggested-user-row">
+                    <a href="{% url 'profiles:detail' username=suggested.username %}" class="suggested-user-info">
+                        {% include 'partials/avatar.html' with profile_user=suggested size='sm' %}
+                        <div style="min-width:0;">
+                            <span class="name">{{ suggested.profile.display_name }}</span>
+                            <span class="handle">@{{ suggested.username }}</span>
+                        </div>
+                    </a>
+                    <form method="post" action="{% url 'profiles:toggle_follow' username=suggested.username %}" class="js-follow-form" data-username="{{ suggested.username }}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-follow btn-sm">Follow</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted text-sm" style="margin:0;">You're all caught up!</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 class="widget-title">Trending Hashtags</h3>
+        {% if trending_hashtags %}
+            {% for item in trending_hashtags %}
+                <div class="trend-item">
+                    <a href="{% url 'posts:search' %}?q=%23{{ item.tag }}">#{{ item.tag }}</a>
+                    <span class="text-muted text-sm">{{ item.count }} post{{ item.count|pluralize }}</span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted text-sm" style="margin:0;">No trending hashtags yet. Start a conversation!</p>
+        {% endif %}
+    </div>
+
+    <div class="notify-promo-card" id="enableNotificationsCard">
+        <div class="notify-promo-icon"><i data-lucide="bell-ring"></i></div>
+        <h3>Enable Notifications</h3>
+        <p>Stay updated when someone likes, comments, or follows you on Alphabook.</p>
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="enableNotificationsBtn">Enable Notifications</button>
+    </div>
+
+    <div class="text-muted text-sm" style="padding:0 6px;">
+        <strong>Alphabook</strong> &middot; Connect. Share. Discover.<br>
+        &copy; {% now "Y" %} Alphabook
+    </div>
+</aside>

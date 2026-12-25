@@ -1,0 +1,109 @@
+<article class="card post-card" id="post-{{ post.id }}">
+    <div class="post-header">
+        <div class="post-author">
+            <a href="{% url 'profiles:detail' username=post.author.username %}">
+                {% include 'partials/avatar.html' with profile_user=post.author size='md' %}
+            </a>
+            <div style="min-width:0;">
+                <a href="{% url 'profiles:detail' username=post.author.username %}" class="post-author-name">
+                    {{ post.author.profile.display_name }}
+                </a>
+                <span class="post-meta">
+                    @{{ post.author.username }} &middot;
+                    <a href="{% url 'posts:detail' pk=post.pk %}" class="text-muted">{{ post.created_at|timesince }} ago</a>
+                </span>
+            </div>
+        </div>
+
+        {% if post.author == user %}
+            <div class="post-owner-actions">
+                <a href="{% url 'posts:edit' pk=post.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="post" action="{% url 'posts:delete' pk=post.pk %}" onsubmit="return confirm('Delete this post?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm" style="color:var(--danger);">Delete</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if post.caption %}
+        <p class="post-caption">{{ post.caption }}</p>
+    {% endif %}
+
+    {% if post.image %}
+        <a href="{% url 'posts:detail' pk=post.pk %}" class="post-image-link">
+            <img src="{{ post.image.url }}" alt="Post image by {{ post.author.username }}" class="post-image">
+        </a>
+    {% endif %}
+
+    {% if post.hashtag_list %}
+        <div class="post-hashtags">
+            {% for tag in post.hashtag_list %}
+                <a href="{% url 'posts:search' %}?q=%23{{ tag }}" class="hashtag-pill">#{{ tag }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="post-actions">
+        <div class="post-actions-left">
+            <form method="post" action="{% url 'interactions:toggle_like' post_id=post.id %}" class="js-like-form" data-post-id="{{ post.id }}">
+                {% csrf_token %}
+                <button type="submit" class="action-btn {% if post.id in liked_post_ids %}liked{% endif %}">
+                    <i data-lucide="heart"></i>
+                    <span class="js-like-count">{{ post.likes_count|default:post.likes.count }}</span>
+                </button>
+            </form>
+
+            <a href="{% url 'posts:detail' pk=post.pk %}#comments" class="action-btn">
+                <i data-lucide="message-circle"></i>
+                <span class="js-comment-count-{{ post.id }}">{{ post.comments_count|default:post.comments.count }}</span>
+            </a>
+        </div>
+
+        <form method="post" action="{% url 'interactions:toggle_save' post_id=post.id %}" class="js-save-form" data-post-id="{{ post.id }}">
+            {% csrf_token %}
+            <button type="submit" class="action-btn {% if post.id in saved_post_ids %}saved{% endif %}">
+                <i data-lucide="bookmark"></i>
+                <span class="js-save-label">{% if post.id in saved_post_ids %}Saved{% else %}Save{% endif %}</span>
+            </button>
+        </form>
+    </div>
+
+    {% if show_comments %}
+        <div class="comments-section" id="comments">
+            <div class="js-comments-list" data-post-id="{{ post.id }}">
+                {% for comment in post.comments.all %}
+                    <div class="comment-item" id="comment-{{ comment.id }}">
+                        {% include 'partials/avatar.html' with profile_user=comment.author size='sm' %}
+                        <div class="comment-bubble">
+                            <div class="comment-header">
+                                <a href="{% url 'profiles:detail' username=comment.author.username %}" class="comment-author">
+                                    {{ comment.author.profile.display_name }}
+                                </a>
+                                <div class="comment-meta-actions">
+                                    <span>{{ comment.created_at|timesince }} ago</span>
+                                    {% if comment.author == user %}
+                                        <a href="{% url 'interactions:edit_comment' comment_id=comment.id %}">Edit</a>
+                                        <form method="post" action="{% url 'interactions:delete_comment' comment_id=comment.id %}" class="js-delete-comment-form" data-post-id="{{ post.id }}" data-comment-id="{{ comment.id }}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" style="background:none;border:none;color:var(--danger);cursor:pointer;padding:0;font-size:12px;">Delete</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <p class="comment-content">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted text-sm js-no-comments">No comments yet. Be the first to share a thought!</p>
+                {% endfor %}
+            </div>
+
+            <form method="post" action="{% url 'interactions:add_comment' post_id=post.id %}" class="comment-form js-comment-form" data-post-id="{{ post.id }}">
+                {% csrf_token %}
+                <input type="text" name="content" class="form-input comment-input" placeholder="Write a comment..." maxlength="1000" required>
+                <button type="submit" class="btn btn-primary btn-sm">Post</button>
+            </form>
+        </div>
+    {% endif %}
+</article>

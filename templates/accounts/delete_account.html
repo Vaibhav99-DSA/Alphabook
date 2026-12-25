@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Delete Account — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Delete Account</h1>
+    <a href="{% url 'accounts:settings' %}" class="btn btn-secondary btn-sm">Cancel</a>
+</div>
+
+<div class="card danger-zone">
+    <h3 style="color:var(--danger);">Confirm permanent deletion</h3>
+    <p class="text-sm mb-3">
+        This will permanently remove <strong>@{{ user.username }}</strong> and all of your posts, likes, comments, and notifications.
+        To confirm, type your username <strong>{{ user.username }}</strong> below.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="confirm_username" class="form-label">Confirm username</label>
+            <input type="text" name="confirm_username" id="confirm_username" class="form-input" placeholder="{{ user.username }}" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Permanently Delete My Account</button>
+    </form>
+</div>
+{% endblock %}

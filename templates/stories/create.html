@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Add Story — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Add Story</h1>
+    <a href="{% url 'posts:feed' %}" class="btn btn-secondary btn-sm">Back to Feed</a>
+</div>
+
+<section class="card story-create-card">
+    <p class="story-create-subtitle">Share a photo moment that disappears automatically after 24 hours.</p>
+
+    <form method="post" enctype="multipart/form-data" class="story-create-form" id="storyCreateForm">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="story-error-box">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="story-upload-area" id="storyUploadArea">
+            <label for="{{ form.image.id_for_label }}" class="story-dropzone" id="storyDropzone">
+                <div class="story-dropzone-placeholder" id="storyPlaceholder">
+                    <div class="story-dropzone-icon">
+                        <i data-lucide="image-plus"></i>
+                    </div>
+                    <strong>Choose a story image</strong>
+                    <span>JPG, JPEG, PNG or WebP &bull; Max 5 MB</span>
+                </div>
+                <img id="storyPreviewImg" src="" alt="Story preview" class="story-preview-img" hidden>
+            </label>
+            <button type="button" class="story-remove-preview" id="storyRemovePreview" hidden aria-label="Remove selected image">
+                &times;
+            </button>
+            <div class="story-file-hidden">{{ form.image }}</div>
+        </div>
+        {% if form.image.errors %}
+            <div class="story-field-error">
+                {% for error in form.image.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-group" style="margin-top: 18px;">
+            <label for="{{ form.caption.id_for_label }}" class="form-label">Caption <span style="font-weight:400; color:var(--text-muted);">(optional)</span></label>
+            {{ form.caption }}
+            {% if form.caption.errors %}
+                <div class="story-field-error">
+                    {% for error in form.caption.errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="story-create-actions">
+            <a href="{% url 'posts:feed' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i data-lucide="send" style="width:16px;height:16px;"></i> Publish Story
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

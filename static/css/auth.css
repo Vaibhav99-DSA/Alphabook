@@ -1,0 +1,150 @@
+/* ==========================================================================
+   ALPHABOOK — Authentication Pages (Blurred Photo Background + Glass Card)
+   ========================================================================== */
+
+.auth-page {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    overflow-x: hidden;
+    background-color: var(--deep-navy);
+}
+
+.auth-page::before {
+    content: '';
+    position: fixed;
+    inset: -18px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(7px) saturate(1.08);
+    transform: scale(1.04);
+    z-index: 0;
+}
+
+.auth-page--login::before {
+    background-image: url('/static/img/hero/hero-friends.jpg');
+}
+
+.auth-page--register::before {
+    background-image: url('/static/img/hero/hero-campus.jpg');
+}
+
+.auth-page::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(23, 37, 84, 0.58) 0%,
+        rgba(37, 99, 235, 0.34) 55%,
+        rgba(23, 37, 84, 0.56) 100%
+    );
+    z-index: 1;
+}
+
+.auth-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: var(--radius-lg);
+    padding: 32px 30px;
+    box-shadow: 0 24px 60px rgba(23, 37, 84, 0.30);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.auth-header .brand-logo {
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.auth-header h1 {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--deep-navy);
+    margin-bottom: 4px;
+}
+
+.auth-header p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Compact vertical rhythm on registration so all 6 fields fit 1280x800 cleanly */
+.auth-page--register {
+    padding: 18px 20px;
+}
+
+.auth-page--register .auth-card {
+    padding: 22px 28px;
+}
+
+.auth-page--register .auth-header {
+    margin-bottom: 14px;
+}
+
+.auth-page--register .auth-header .brand-logo {
+    margin-bottom: 8px;
+}
+
+.auth-page--register .auth-header h1 {
+    font-size: 22px;
+}
+
+.auth-page--register .form-group {
+    margin-bottom: 10px;
+}
+
+.auth-page--register .form-label {
+    font-size: 12.5px;
+    margin-bottom: 4px;
+}
+
+.auth-page--register .form-input {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.auth-page--register .auth-footer {
+    margin-top: 14px;
+    font-size: 13.5px;
+}
+
+.auth-card .form-input {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #CBD5E1;
+}
+
+.auth-card .form-input:focus {
+    background: var(--white);
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.auth-footer a {
+    color: var(--primary-blue);
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    color: var(--primary-blue-hover);
+}

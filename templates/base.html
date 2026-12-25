@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Alphabook — Connect. Share. Discover.{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/stories.css' %}">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block body %}
+        {% if user.is_authenticated %}
+            <header class="mobile-header">
+                <a href="{% url 'posts:feed' %}" class="brand-logo">
+                    <img src="{% static 'img/alphabook-logo.svg' %}" alt="Alphabook" class="brand-mark-img" width="34" height="34">
+                    <span>Alphabook</span>
+                </a>
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+                    <i data-lucide="menu"></i>
+                </button>
+            </header>
+
+            <div class="app-shell">
+                {% include 'partials/sidebar_left.html' %}
+
+                <main class="main-content">
+                    {% include 'partials/messages.html' %}
+                    {% block content %}{% endblock %}
+                </main>
+
+                {% include 'partials/sidebar_right.html' %}
+            </div>
+        {% else %}
+            {% include 'partials/messages.html' %}
+            {% block public_content %}{% endblock %}
+        {% endif %}
+    {% endblock %}
+
+    <script src="{% static 'js/main.js' %}" defer></script>
+    <script src="{% static 'js/posts.js' %}" defer></script>
+    <script src="{% static 'js/likes.js' %}" defer></script>
+    <script src="{% static 'js/comments.js' %}" defer></script>
+    <script src="{% static 'js/notifications.js' %}" defer></script>
+    <script src="{% static 'js/stories.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

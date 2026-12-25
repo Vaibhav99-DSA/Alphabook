@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Story Unavailable — Alphabook{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="margin-top: 40px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:var(--primary-50,#eff6ff);color:var(--primary,#2563eb);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
+        <i data-lucide="clock" style="width:28px;height:28px;"></i>
+    </div>
+    <h3>{% if is_expired %}This story has expired{% else %}Story unavailable{% endif %}</h3>
+    <p>
+        {% if is_expired %}
+            Stories on Alphabook are automatically removed after 24 hours.
+        {% elif target_username %}
+            @{{ target_username }} doesn't have any active stories right now.
+        {% else %}
+            This story may have been deleted or expired.
+        {% endif %}
+    </p>
+    <a href="{% url 'posts:feed' %}" class="btn btn-primary">Back to Home Feed</a>
+</div>
+{% endblock %}

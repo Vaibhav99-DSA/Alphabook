@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Search — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Search</h1>
+</div>
+
+<div class="card mb-4">
+    <form method="get" action="{% url 'posts:search' %}" style="display:flex; gap:10px;">
+        <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="Search users, posts, or #hashtags...">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+{% if query %}
+    {% if not is_hashtag %}
+        <h2 style="font-size:17px; margin-bottom:12px;">Users</h2>
+        {% if matching_users %}
+            <div class="card mb-4">
+                {% for matched in matching_users %}
+                    <div class="suggested-user-row">
+                        <a href="{% url 'profiles:detail' username=matched.username %}" class="suggested-user-info">
+                            {% include 'partials/avatar.html' with profile_user=matched size='md' %}
+                            <div>
+                                <span class="name">{{ matched.profile.display_name }}</span>
+                                <span class="handle">@{{ matched.username }}</span>
+                            </div>
+                        </a>
+                        {% if matched != user %}
+                            <form method="post" action="{% url 'profiles:toggle_follow' username=matched.username %}" class="js-follow-form" data-username="{{ matched.username }}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-follow btn-sm {% if matched.id in following_ids %}is-following{% endif %}">
+                                    {% if matched.id in following_ids %}Following{% else %}Follow{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted text-sm mb-4">No users found matching "{{ query }}".</p>
+        {% endif %}
+    {% endif %}
+
+    <h2 style="font-size:17px; margin-bottom:12px;">{% if is_hashtag %}Posts tagged {{ query }}{% else %}Posts{% endif %}</h2>
+    {% for post in matching_posts %}
+        {% include 'partials/post_card.html' with post=post %}
+    {% empty %}
+        <div class="empty-state">
+            <h3>No posts found</h3>
+            <p>Try searching for another keyword or #hashtag.</p>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <h3>Discover Alphabook</h3>
+        <p>Search by username, name, post caption, or use <strong>#hashtag</strong> to find topics.</p>
+    </div>
+{% endif %}
+{% endblock %}

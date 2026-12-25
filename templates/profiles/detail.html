@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile.display_name }} (@{{ profile_user.username }}) — Alphabook{% endblock %}
+
+{% block content %}
+<section class="card profile-header-card">
+    <div class="profile-cover"></div>
+    <div class="profile-header-body">
+        <div class="profile-top-row">
+            <div class="profile-avatar-wrap">
+                {% if has_active_story %}
+                    <a href="{% url 'stories:user' username=profile_user.username %}" class="story-ring {% if has_unseen_story %}story-ring-unseen{% else %}story-ring-seen{% endif %}" aria-label="View {{ profile_user.username }}'s story">
+                        <span class="story-ring-inner">
+                            {% include 'partials/avatar.html' with profile_user=profile_user size='xl' %}
+                        </span>
+                    </a>
+                {% else %}
+                    {% include 'partials/avatar.html' with profile_user=profile_user size='xl' %}
+                {% endif %}
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center;">
+                {% if profile_user == user %}
+                    <a href="{% url 'stories:create' %}" class="btn btn-primary btn-sm">Add Story</a>
+                    <a href="{% url 'profiles:edit' %}" class="btn btn-outline btn-sm">Edit Profile</a>
+                {% else %}
+                    <form method="post" action="{% url 'profiles:toggle_follow' username=profile_user.username %}" class="js-follow-form" data-username="{{ profile_user.username }}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-follow btn-sm {% if is_following %}is-following{% endif %}">
+                            {% if is_following %}Following{% else %}Follow{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="profile-identity">
+            <h1>{{ profile.display_name }}</h1>
+            <p class="profile-username">@{{ profile_user.username }}</p>
+        </div>
+
+        {% if profile.bio %}
+            <p class="profile-bio">{{ profile.bio }}</p>
+        {% endif %}
+
+        <div class="profile-meta-row">
+            {% if profile.location %}
+                <span><i data-lucide="map-pin" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> {{ profile.location }}</span>
+            {% endif %}
+            {% if profile.website %}
+                <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">
+                    <i data-lucide="link" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> {{ profile.website }}
+                </a>
+            {% endif %}
+            <span>Joined {{ profile_user.date_joined|date:"F Y" }}</span>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-item">
+                <span class="stat-value">{{ posts_count }}</span>
+                <span class="stat-label">Post{{ posts_count|pluralize }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="followersCount">{{ followers_count }}</span>
+                <span class="stat-label">Follower{{ followers_count|pluralize }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ following_count }}</span>
+                <span class="stat-label">Following</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<h2 style="font-size:18px; margin-bottom:14px;">Posts</h2>
+{% for post in posts %}
+    {% include 'partials/post_card.html' with post=post %}
+{% empty %}
+    <div class="empty-state">
+        <h3>No posts yet</h3>
+        <p>{% if profile_user == user %}Share your first update with the Alphabook community!{% else %}@{{ profile_user.username }} hasn't shared any posts yet.{% endif %}</p>
+        {% if profile_user == user %}
+            <a href="{% url 'posts:create' %}" class="btn btn-primary">Create Post</a>
+        {% endif %}
+    </div>
+{% endfor %}
+{% endblock %}

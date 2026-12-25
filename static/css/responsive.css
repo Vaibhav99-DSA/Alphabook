@@ -1,0 +1,76 @@
+/* ==========================================================================
+   ALPHABOOK — Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+    .app-shell {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .sidebar-right {
+        display: none;
+    }
+
+    .landing-hero {
+        grid-template-columns: 1fr;
+        padding-top: 48px;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-header {
+        display: flex;
+    }
+
+    .app-shell {
+        grid-template-columns: 1fr;
+        padding: 14px 12px 36px;
+        gap: 14px;
+    }
+
+    .sidebar-left {
+        display: none;
+        position: static;
+    }
+
+    .sidebar-left.open {
+        display: block;
+    }
+
+    .explore-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .landing-hero h1 {
+        font-size: 34px;
+    }
+
+    .hero-collage {
+        gap: 12px;
+    }
+
+    .hero-collage-col {
+        gap: 12px;
+    }
+
+    .collage-col-offset {
+        margin-top: 16px;
+    }
+
+    .post-actions {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .profile-stats {
+        gap: 16px;
+    }
+}

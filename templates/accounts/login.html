@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Log In — Alphabook{% endblock %}
+
+{% block body %}
+<div class="auth-page auth-page--login">
+    <div class="auth-card">
+        <div class="auth-header">
+            <a href="{% url 'home' %}" class="brand-logo">
+                <img src="{% static 'img/alphabook-logo.svg' %}" alt="Alphabook" class="brand-mark-img" width="34" height="34">
+                <span>Alphabook</span>
+            </a>
+            <h1>Welcome back</h1>
+            <p>Sign in to connect, share, and discover.</p>
+        </div>
+
+        {% include 'partials/messages.html' %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error mb-3">{{ form.non_field_errors|join:" " }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="form-error">{{ field.errors|join:" " }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Log In</button>
+        </form>
+
+        <div class="auth-footer">
+            New to Alphabook? <a href="{% url 'accounts:register' %}"><strong>Create an account</strong></a>
+        </div>
+    </div>
+</div>
+{% endblock %}

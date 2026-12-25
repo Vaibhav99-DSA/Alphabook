@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Notifications</h1>
+    {% if notifications %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}" id="markAllReadForm">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Mark all as read</button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card" style="padding:0; overflow:hidden;">
+    {% for notif in notifications %}
+        <div class="notification-item {% if not notif.is_read %}unread{% endif %}" id="notif-{{ notif.id }}">
+            <a href="{% url 'profiles:detail' username=notif.actor.username %}">
+                {% include 'partials/avatar.html' with profile_user=notif.actor size='md' %}
+            </a>
+            <div class="notification-body">
+                <a href="{% url 'profiles:detail' username=notif.actor.username %}"><strong>@{{ notif.actor.username }}</strong></a>
+                {{ notif.message }}
+                {% if notif.post %}
+                    &mdash; <a href="{% url 'posts:detail' pk=notif.post.pk %}">View post</a>
+                {% endif %}
+                <div class="post-meta">{{ notif.created_at|timesince }} ago</div>
+            </div>
+            {% if not notif.is_read %}
+                <form method="post" action="{% url 'notifications:mark_read' pk=notif.id %}" class="js-mark-read-form" data-id="{{ notif.id }}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">Mark read</button>
+                </form>
+                <span class="unread-dot"></span>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="empty-state" style="border:none;">
+            <h3>All caught up!</h3>
+            <p>When someone likes, comments on your posts, or follows you, you'll see it here.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

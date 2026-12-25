@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Home Feed — Alphabook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Home Feed</h1>
+    <div style="display:flex; gap:8px;">
+        <a href="{% url 'stories:create' %}" class="btn btn-outline btn-sm">Add Story</a>
+        <a href="{% url 'posts:create' %}" class="btn btn-primary btn-sm">New Post</a>
+    </div>
+</div>
+
+{% include 'partials/stories_tray.html' %}
+
+<section class="card composer-card">
+    <form method="post" action="{% url 'posts:create' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="composer-row">
+            {% include 'partials/avatar.html' with profile_user=user size='md' %}
+            <div class="composer-body">
+                {{ form.caption }}
+                <div class="image-preview-wrap" id="composerPreviewWrap">
+                    <img id="composerPreviewImg" src="" alt="Preview">
+                    <button type="button" class="remove-preview-btn" id="removePreviewBtn" aria-label="Remove image">&times;</button>
+                </div>
+                <div class="composer-actions">
+                    <label for="{{ form.image.id_for_label }}" class="image-upload-label">
+                        <i data-lucide="image" style="width:16px;height:16px;"></i> Add Photo
+                    </label>
+                    <div style="display:none;">{{ form.image }}</div>
+                    <button type="submit" class="btn btn-primary btn-sm">Publish</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+{% for post in posts %}
+    {% include 'partials/post_card.html' with post=post %}
+{% empty %}
+    <div class="empty-state">
+        <h3>Your feed is quiet</h3>
+        <p>Follow people on Alphabook or publish your first post to start seeing updates here.</p>
+        <div style="display:flex; gap:10px; justify-content:center;">
+            <a href="{% url 'posts:explore' %}" class="btn btn-outline">Explore Posts</a>
+            <a href="{% url 'posts:create' %}" class="btn btn-primary">Create Post</a>
+        </div>
+    </div>
+{% endfor %}
+
+{% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Feed pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next</a>
+        {% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

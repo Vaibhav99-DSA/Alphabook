@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Alphabook — Connect. Share. Discover.{% endblock %}
+
+{% block body %}
+<nav class="landing-nav">
+    <div class="landing-nav-inner">
+        <a href="{% url 'home' %}" class="brand-logo">
+            <img src="{% static 'img/alphabook-logo.svg' %}" alt="Alphabook" class="brand-mark-img" width="34" height="34">
+            <span>Alphabook</span>
+        </a>
+        <div class="hero-actions">
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Log In</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+    </div>
+</nav>
+
+<section class="landing-hero">
+    <div class="hero-copy">
+        <span class="hero-badge">
+            <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+            Connect. Share. Discover.
+        </span>
+        <h1>Your World.<br>Your People.<br>Your Stories.</h1>
+        <p>
+            Discover inspiring people, share your moments, and build meaningful connections
+            with a community that matters.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Get Started</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-lg">Log In</a>
+        </div>
+    </div>
+
+    <div class="hero-collage" aria-label="Alphabook community highlights">
+        <div class="hero-collage-col">
+            <div class="collage-card collage-tall">
+                <img src="{% static 'img/hero/hero-campus.jpg' %}" alt="Students collaborating in a sunlit campus lounge" width="480" height="600">
+            </div>
+            <div class="collage-card collage-short">
+                <img src="{% static 'img/hero/hero-creative.jpg' %}" alt="Creative studio desk with sketchbook and camera" width="480" height="360">
+            </div>
+        </div>
+        <div class="hero-collage-col collage-col-offset">
+            <div class="collage-card collage-short">
+                <img src="{% static 'img/hero/hero-travel.jpg' %}" alt="Scenic mountain lake overlook at golden hour" width="480" height="360">
+            </div>
+            <div class="collage-card collage-tall">
+                <img src="{% static 'img/hero/hero-friends.jpg' %}" alt="Friends laughing over coffee at a sunlit outdoor cafe" width="480" height="600">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="landing-features">
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="users"></i></div>
+            <h3>Meaningful Connections</h3>
+            <p class="text-muted text-sm">Follow friends and creators, build your profile, and keep up with people who matter to you.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="image"></i></div>
+            <h3>Expressive Posts</h3>
+            <p class="text-muted text-sm">Share text updates, high-quality images, and automatic hashtags with instant previews.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="compass"></i></div>
+            <h3>Explore &amp; Discover</h3>
+            <p class="text-muted text-sm">Search users, posts, and hashtags across the entire community or save favorites for later.</p>
+        </div>
+    </div>
+</section>
+
+<footer class="landing-footer">
+    &copy; {% now "Y" %} Alphabook &mdash; Connect. Share. Discover.
+</footer>
+{% endblock %}

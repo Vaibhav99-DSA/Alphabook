@@ -1,0 +1,44 @@
+<section class="card stories-tray-card" aria-label="Stories">
+    <div class="stories-tray-scroll" id="storiesTray">
+        <!-- Your Story -->
+        <div class="story-item">
+            {% if own_story_group %}
+                <div class="story-avatar-wrap">
+                    <a href="{% url 'stories:view' pk=own_story_group.next_story_id %}" class="story-ring story-ring-own" aria-label="View your story">
+                        <span class="story-ring-inner">
+                            {% include 'partials/avatar.html' with profile_user=user size='md' %}
+                        </span>
+                    </a>
+                    <a href="{% url 'stories:create' %}" class="story-add-badge" title="Add Story" aria-label="Add Story">
+                        <i data-lucide="plus"></i>
+                    </a>
+                </div>
+                <a href="{% url 'stories:view' pk=own_story_group.next_story_id %}" class="story-username">Your Story</a>
+            {% else %}
+                <div class="story-avatar-wrap">
+                    <a href="{% url 'stories:create' %}" class="story-ring story-ring-empty" aria-label="Add your story">
+                        <span class="story-ring-inner">
+                            {% include 'partials/avatar.html' with profile_user=user size='md' %}
+                        </span>
+                    </a>
+                    <a href="{% url 'stories:create' %}" class="story-add-badge" title="Add Story" aria-label="Add Story">
+                        <i data-lucide="plus"></i>
+                    </a>
+                </div>
+                <a href="{% url 'stories:create' %}" class="story-username">Your Story</a>
+            {% endif %}
+        </div>
+
+        <!-- Community & Other Users Stories -->
+        {% for group in other_story_groups %}
+            <a href="{% url 'stories:view' pk=group.next_story_id %}" class="story-item" aria-label="View {{ group.author.username }}'s story">
+                <span class="story-ring {% if group.has_unseen %}story-ring-unseen{% else %}story-ring-seen{% endif %}">
+                    <span class="story-ring-inner">
+                        {% include 'partials/avatar.html' with profile_user=group.author size='md' %}
+                    </span>
+                </span>
+                <span class="story-username">{{ group.author.username }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
