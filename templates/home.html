@@ -3,6 +3,166 @@
 
 {% block title %}Alphabook — Connect. Share. Discover.{% endblock %}
 
+{% block extra_css %}
+<style>
+    .public-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    .public-nav-link {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary, #475569);
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+    .public-nav-link:hover,
+    .public-nav-link.active {
+        color: var(--primary, #2563EB);
+    }
+    .public-preview-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 20px 48px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+    .public-feed-col {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+    .public-side-col {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        position: sticky;
+        top: 24px;
+    }
+    .public-cta-card {
+        background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+        color: #FFFFFF;
+        border: none;
+        padding: 24px;
+        border-radius: 16px;
+    }
+    .public-cta-card h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0 0 8px;
+        line-height: 1.25;
+        color: #FFFFFF;
+    }
+    .public-cta-card p {
+        font-size: 14px;
+        margin: 0 0 18px;
+        color: rgba(255, 255, 255, 0.88);
+        line-height: 1.5;
+    }
+    .public-cta-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .public-cta-actions .btn-white {
+        background: #FFFFFF;
+        color: #1E3A8A;
+        border: 1px solid #FFFFFF;
+        font-weight: 700;
+    }
+    .public-cta-actions .btn-ghost-white {
+        background: transparent;
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        font-weight: 600;
+    }
+    .suggested-people-card h3 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 14px;
+    }
+    .suggested-person-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border, #E2E8F0);
+    }
+    .suggested-person-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .suggested-person-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .suggested-person-text {
+        min-width: 0;
+    }
+    .suggested-person-name {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary, #0F172A);
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .suggested-person-handle {
+        display: block;
+        font-size: 12px;
+        color: var(--text-secondary, #64748B);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .public-comment-cta {
+        margin-top: 12px;
+        padding: 10px 14px;
+        background: var(--bg-soft, #F8FAFC);
+        border-radius: 10px;
+        font-size: 13px;
+        color: var(--text-secondary, #475569);
+    }
+    .public-comment-cta a {
+        color: var(--primary, #2563EB);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .public-section-label {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary, #64748B);
+        margin: 0 0 10px;
+    }
+    @media (max-width: 900px) {
+        .public-preview-shell {
+            grid-template-columns: 1fr;
+            padding: 16px 14px 36px;
+        }
+        .public-side-col {
+            position: static;
+        }
+        .public-nav-links {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 <nav class="landing-nav">
     <div class="landing-nav-inner">
@@ -10,71 +170,94 @@
             <img src="{% static 'img/alphabook-logo.svg' %}" alt="Alphabook" class="brand-mark-img" width="34" height="34">
             <span>Alphabook</span>
         </a>
+        <div class="public-nav-links" aria-label="Primary navigation">
+            <a href="{% url 'home' %}" class="public-nav-link active">Home</a>
+            <a href="#public-feed" class="public-nav-link">Explore</a>
+            <a href="#suggested-people" class="public-nav-link">People</a>
+        </div>
         <div class="hero-actions">
             <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">Log In</a>
-            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get Started</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a>
         </div>
     </div>
 </nav>
 
-<section class="landing-hero">
-    <div class="hero-copy">
-        <span class="hero-badge">
-            <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
-            Connect. Share. Discover.
-        </span>
-        <h1>Your World.<br>Your People.<br>Your Stories.</h1>
-        <p>
-            Discover inspiring people, share your moments, and build meaningful connections
-            with a community that matters.
-        </p>
-        <div class="hero-actions">
-            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Get Started</a>
-            <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-lg">Log In</a>
-        </div>
+<main class="public-preview-shell">
+    <div class="public-feed-col">
+        <!-- Stories Preview Tray -->
+        {% if demo_story_groups %}
+            <section class="card stories-tray-card" aria-label="Demo community stories">
+                <div class="stories-tray-scroll" id="storiesTray">
+                    {% for group in demo_story_groups %}
+                        <a href="{% url 'stories:view' pk=group.next_story_id %}" class="story-item" aria-label="View {{ group.author.username }}'s story">
+                            <span class="story-ring story-ring-unseen">
+                                <span class="story-ring-inner">
+                                    {% include 'partials/avatar.html' with profile_user=group.author size='md' %}
+                                </span>
+                            </span>
+                            <span class="story-username">{{ group.author.username }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <!-- Public Demo Feed -->
+        <section id="public-feed" aria-label="Public demo community feed">
+            <p class="public-section-label">Explore Community Highlights</p>
+            <div style="display:flex;flex-direction:column;gap:20px;">
+                {% for post in demo_posts %}
+                    {% include 'partials/post_card.html' with post=post show_comments=True %}
+                {% empty %}
+                    <div class="card" style="padding:32px;text-align:center;">
+                        <h3 style="margin:0 0 8px;">Welcome to Alphabook</h3>
+                        <p class="text-muted text-sm" style="margin:0 0 16px;">
+                            Create an account to share photos, stories, and connect with friends.
+                        </p>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register Now</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
     </div>
 
-    <div class="hero-collage" aria-label="Alphabook community highlights">
-        <div class="hero-collage-col">
-            <div class="collage-card collage-tall">
-                <img src="{% static 'img/hero/hero-campus.jpg' %}" alt="Students collaborating in a sunlit campus lounge" width="480" height="600">
+    <aside class="public-side-col">
+        <!-- Registration Conversion CTA -->
+        <section class="card public-cta-card">
+            <h2>Join the conversation on Alphabook.</h2>
+            <p>Connect. Share. Discover. Create your free account to post photos, share 24-hour stories, and follow creators.</p>
+            <div class="public-cta-actions">
+                <a href="{% url 'accounts:register' %}" class="btn btn-white btn-sm">Register Now</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-ghost-white btn-sm">Log In</a>
             </div>
-            <div class="collage-card collage-short">
-                <img src="{% static 'img/hero/hero-creative.jpg' %}" alt="Creative studio desk with sketchbook and camera" width="480" height="360">
-            </div>
-        </div>
-        <div class="hero-collage-col collage-col-offset">
-            <div class="collage-card collage-short">
-                <img src="{% static 'img/hero/hero-travel.jpg' %}" alt="Scenic mountain lake overlook at golden hour" width="480" height="360">
-            </div>
-            <div class="collage-card collage-tall">
-                <img src="{% static 'img/hero/hero-friends.jpg' %}" alt="Friends laughing over coffee at a sunlit outdoor cafe" width="480" height="600">
-            </div>
-        </div>
-    </div>
-</section>
+        </section>
 
-<section class="landing-features">
-    <div class="features-grid">
-        <div class="feature-card">
-            <div class="feature-icon"><i data-lucide="users"></i></div>
-            <h3>Meaningful Connections</h3>
-            <p class="text-muted text-sm">Follow friends and creators, build your profile, and keep up with people who matter to you.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon"><i data-lucide="image"></i></div>
-            <h3>Expressive Posts</h3>
-            <p class="text-muted text-sm">Share text updates, high-quality images, and automatic hashtags with instant previews.</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon"><i data-lucide="compass"></i></div>
-            <h3>Explore &amp; Discover</h3>
-            <p class="text-muted text-sm">Search users, posts, and hashtags across the entire community or save favorites for later.</p>
-        </div>
-    </div>
-</section>
+        <!-- Suggested People -->
+        {% if demo_users %}
+            <section class="card suggested-people-card" id="suggested-people" aria-label="Suggested people to follow">
+                <h3>Suggested People</h3>
+                {% for person in demo_users %}
+                    <div class="suggested-person-row">
+                        <div class="suggested-person-info">
+                            <a href="{% url 'accounts:register' %}" aria-label="{{ person.username }}">
+                                {% include 'partials/avatar.html' with profile_user=person size='md' %}
+                            </a>
+                            <div class="suggested-person-text">
+                                <a href="{% url 'accounts:register' %}" class="suggested-person-name">
+                                    {{ person.profile.display_name }}
+                                </a>
+                                <span class="suggested-person-handle">@{{ person.username }}</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Follow</a>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
 
-<footer class="landing-footer">
-    &copy; {% now "Y" %} Alphabook &mdash; Connect. Share. Discover.
-</footer>
+        <footer class="text-muted text-sm" style="padding:0 4px;">
+            &copy; {% now "Y" %} Alphabook &mdash; Connect. Share. Discover.
+        </footer>
+    </aside>
+</main>
 {% endblock %}

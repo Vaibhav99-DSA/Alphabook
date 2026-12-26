@@ -1,3 +1,4 @@
+import hashlib
 from io import BytesIO
 from pathlib import Path
 
@@ -19,7 +20,7 @@ DEMO_ACCOUNTS = [
         "display_name": "Travel Explorer",
         "bio": "[Demo Community] Mountain trails, scenic routes, and stories from around the world.",
         "location": "Global",
-        "avatar_color": (37, 99, 235),
+        "avatar_color": (37, 99, 235),    # Royal Blue
         "initials": "TE",
         "posts": [
             ("hero-travel.jpg", "Chasing golden hour above the clouds. Nothing resets the mind like a quiet mountain ridge. #Travel #Mountains #Adventure"),
@@ -33,7 +34,7 @@ DEMO_ACCOUNTS = [
         "display_name": "Food Stories",
         "bio": "[Demo Community] Homemade comfort food, neighborhood gems, and kitchen experiments.",
         "location": "Kitchen Studio",
-        "avatar_color": (29, 78, 216),
+        "avatar_color": (234, 88, 12),    # Warm Coral / Orange
         "initials": "FS",
         "posts": [
             ("hero-creative.jpg", "Slow-roasted tomato pasta with fresh basil and a crisp drizzle of olive oil. Simple ingredients always win. #Food #Cooking"),
@@ -47,7 +48,7 @@ DEMO_ACCOUNTS = [
         "display_name": "Creative Studio",
         "bio": "[Demo Community] Visual design, typography, sketches, and everyday creative inspiration.",
         "location": "Design District",
-        "avatar_color": (23, 37, 84),
+        "avatar_color": (124, 58, 237),   # Violet / Purple
         "initials": "CS",
         "posts": [
             ("hero-creative.jpg", "Exploring clean royal blue and white interface systems today—clarity makes every interaction feel effortless. #Design #Creativity #UI"),
@@ -61,7 +62,7 @@ DEMO_ACCOUNTS = [
         "display_name": "Tech Insider",
         "bio": "[Demo Community] Clean code, web engineering notes, and thoughtful developer tools.",
         "location": "Localhost",
-        "avatar_color": (59, 130, 246),
+        "avatar_color": (13, 148, 136),   # Teal
         "initials": "TI",
         "posts": [
             ("hero-campus.jpg", "Ship small, test early, and keep your backend rock solid. Boring architecture scales best. #Tech #Django #Coding"),
@@ -75,7 +76,7 @@ DEMO_ACCOUNTS = [
         "display_name": "Nature Diaries",
         "bio": "[Demo Community] Quiet forests, coastal light, and outdoor moments worth slowing down for.",
         "location": "Pacific Trail",
-        "avatar_color": (30, 64, 175),
+        "avatar_color": (5, 150, 105),    # Emerald Green
         "initials": "ND",
         "posts": [
             ("hero-travel.jpg", "Early mist rolling across the lake before sunrise. Nature never rushes, yet everything gets done. #Nature #Outdoors"),
@@ -89,7 +90,7 @@ DEMO_ACCOUNTS = [
         "display_name": "Campus Connect",
         "bio": "[Demo Community] Student projects, study sessions, campus clubs, and learning together.",
         "location": "University Commons",
-        "avatar_color": (37, 99, 235),
+        "avatar_color": (79, 70, 229),    # Indigo
         "initials": "CC",
         "posts": [
             ("hero-campus.jpg", "Late-afternoon study sprint with the team ahead of demo day. Coffee and whiteboards FTW! #Campus #Students #Learning"),
@@ -158,10 +159,21 @@ class Command(BaseCommand):
                             self.style.WARNING(f"Skipped existing non-demo user '@{entry['username']}'.")
                         )
                         continue
-                    if not profile.avatar:
+                    expected_avatar = _make_avatar_png(entry["initials"], entry["avatar_color"])
+                    expected_bytes = expected_avatar.read()
+                    expected_digest = hashlib.sha256(expected_bytes).digest()
+                    needs_avatar_update = not profile.avatar
+                    if not needs_avatar_update:
+                        try:
+                            with profile.avatar.storage.open(profile.avatar.name, "rb") as f:
+                                current_digest = hashlib.sha256(f.read()).digest()
+                            needs_avatar_update = current_digest != expected_digest
+                        except Exception:
+                            needs_avatar_update = True
+                    if needs_avatar_update:
                         profile.avatar.save(
                             f"demo_{entry['username'].replace('.', '_')}.png",
-                            _make_avatar_png(entry["initials"], entry["avatar_color"]),
+                            ContentFile(expected_bytes),
                             save=True,
                         )
 

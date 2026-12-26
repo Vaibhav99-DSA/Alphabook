@@ -141,7 +141,9 @@ class StoryFeatureTests(TestCase):
     def test_seed_demo_stories_is_idempotent(self):
         for uname in ['travel.explorer', 'food.stories', 'creative.studio',
                       'tech.insider', 'nature.diaries', 'campus.connect']:
-            User.objects.create_user(username=uname, password='Password123!')
+            u = User.objects.create_user(username=uname, password='Password123!')
+            u.profile.bio = '[Demo Community] Demo account'
+            u.profile.save(update_fields=['bio'])
 
         call_command('seed_demo_stories')
         first_count = Story.objects.filter(is_demo=True).count()
@@ -151,9 +153,97 @@ class StoryFeatureTests(TestCase):
         second_count = Story.objects.filter(is_demo=True).count()
         self.assertEqual(second_count, first_count)
 
+    def test_seed_demo_stories_skips_unmarked_account_and_refreshes_expired(self):
+        # Approved username WITHOUT [Demo Community] marker must be skipped
+        unmarked = User.objects.create_user(username='travel.explorer', password='Password123!')
+        unmarked.profile.bio = 'Real user bio'
+        unmarked.profile.save(update_fields=['bio'])
+
+        # Verified demo account WITH marker
+        verified = User.objects.create_user(username='food.stories', password='Password123!')
+        verified.profile.bio = '[Demo Community] Food stories'
+        verified.profile.save(update_fields=['bio'])
+
+        call_command('seed_demo_stories')
+        self.assertEqual(Story.objects.filter(author=unmarked).count(), 0)
+        self.assertEqual(Story.objects.filter(author=verified, is_demo=True).count(), 2)
+
+        # Expire one demo story and verify it is refreshed on next run
+        expiring = Story.objects.filter(author=verified, demo_key='demo_story_food.stories_1').first()
+        old_pk = expiring.pk
+        expiring.expires_at = timezone.now() - timedelta(minutes=10)
+        expiring.save(update_fields=['expires_at'])
+
+        call_command('seed_demo_stories')
+        refreshed = Story.objects.get(demo_key='demo_story_food.stories_1')
+        self.assertNotEqual(refreshed.pk, old_pk)
+        self.assertFalse(refreshed.is_expired)
+
+    def test_seed_demo_stories_storage_fallback(self):
+        from unittest.mock import patch
+        from posts.models import Post
+
+        verified = User.objects.create_user(username='food.stories', password='Password123!')
+        verified.profile.bio = '[Demo Community] Food stories'
+        verified.profile.save(update_fields=['bio'])
+        Post.objects.create(
+            author=verified,
+            caption='Demo food post',
+            image=_make_test_image('food_post.jpg'),
+        )
+
+        # Simulate storage read failure; command must fall back to gradient safely
+        with patch('stories.management.commands.seed_demo_stories.default_storage.open', side_effect=OSError('Unavailable')):
+            call_command('seed_demo_stories')
+
+        self.assertEqual(Story.objects.filter(author=verified, is_demo=True).count(), 2)
+
     def test_cleanup_expired_stories_command(self):
         active = self._create_story(self.user1, expired=False)
         expired = self._create_story(self.user1, expired=True)
         call_command('cleanup_expired_stories')
         self.assertTrue(Story.objects.filter(pk=active.pk).exists())
         self.assertFalse(Story.objects.filter(pk=expired.pk).exists())
+
+    def test_public_demo_story_authorization(self):
+        # Approved demo user WITH [Demo Community] bio marker
+        demo_user = User.objects.create_user(username='travel.explorer', password='Password123!')
+        demo_user.profile.bio = '[Demo Community] Travel stories'
+        demo_user.profile.save(update_fields=['bio'])
+        demo_story = self._create_story(demo_user, caption='Public demo story')
+
+        # Normal user spoofing [Demo Community] bio marker
+        self.user1.profile.bio = '[Demo Community] Spoofed bio'
+        self.user1.profile.save(update_fields=['bio'])
+        spoofed_story = self._create_story(self.user1, caption='Private spoofed story')
+
+        # Approved demo username WITHOUT [Demo Community] bio marker
+        demo_no_bio = User.objects.create_user(username='food.stories', password='Password123!')
+        demo_no_bio.profile.bio = 'Regular user bio'
+        demo_no_bio.profile.save(update_fields=['bio'])
+        unmarked_story = self._create_story(demo_no_bio, caption='Private unmarked story')
+
+        # 1. Approved demo story IS accessible without login, creates no StoryView, hides owner controls
+        res_public = self.client.get(reverse('stories:view', kwargs={'pk': demo_story.pk}))
+        self.assertEqual(res_public.status_code, 200)
+        self.assertContains(res_public, 'Public demo story')
+        self.assertIsNone(res_public.context['viewers'])
+        self.assertIsNone(res_public.context['views_count'])
+        self.assertFalse(res_public.context['is_owner'])
+        self.assertEqual(StoryView.objects.filter(story=demo_story).count(), 0)
+
+        # 2. Normal user's story remains private even with spoofed bio
+        res_spoofed = self.client.get(reverse('stories:view', kwargs={'pk': spoofed_story.pk}))
+        self.assertEqual(res_spoofed.status_code, 302)
+        self.assertIn(reverse('accounts:login'), res_spoofed.url)
+
+        # 3. Approved demo username without [Demo Community] bio marker is NOT publicly accessible
+        res_unmarked = self.client.get(reverse('stories:view', kwargs={'pk': unmarked_story.pk}))
+        self.assertEqual(res_unmarked.status_code, 302)
+        self.assertIn(reverse('accounts:login'), res_unmarked.url)
+
+        # 4. Anonymous visitors cannot create StoryView records via POST endpoint
+        res_mark = self.client.post(reverse('stories:seen', kwargs={'pk': demo_story.pk}))
+        self.assertEqual(res_mark.status_code, 302)
+        self.assertIn(reverse('accounts:login'), res_mark.url)
+        self.assertEqual(StoryView.objects.filter(story=demo_story).count(), 0)

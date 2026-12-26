@@ -15,7 +15,7 @@
             </div>
         </div>
 
-        {% if post.author == user %}
+        {% if user.is_authenticated and post.author == user %}
             <div class="post-owner-actions">
                 <a href="{% url 'posts:edit' pk=post.pk %}" class="btn btn-secondary btn-sm">Edit</a>
                 <form method="post" action="{% url 'posts:delete' pk=post.pk %}" onsubmit="return confirm('Delete this post?');">
@@ -45,65 +45,110 @@
     {% endif %}
 
     <div class="post-actions">
-        <div class="post-actions-left">
-            <form method="post" action="{% url 'interactions:toggle_like' post_id=post.id %}" class="js-like-form" data-post-id="{{ post.id }}">
+        {% if user.is_authenticated %}
+            <div class="post-actions-left">
+                <form method="post" action="{% url 'interactions:toggle_like' post_id=post.id %}" class="js-like-form" data-post-id="{{ post.id }}">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn {% if post.id in liked_post_ids %}liked{% endif %}">
+                        <i data-lucide="heart"></i>
+                        <span class="js-like-count">{{ post.likes_count|default:post.likes.count }}</span>
+                    </button>
+                </form>
+
+                <a href="{% url 'posts:detail' pk=post.pk %}#comments" class="action-btn">
+                    <i data-lucide="message-circle"></i>
+                    <span class="js-comment-count-{{ post.id }}">{{ post.comments_count|default:post.comments.count }}</span>
+                </a>
+            </div>
+
+            <form method="post" action="{% url 'interactions:toggle_save' post_id=post.id %}" class="js-save-form" data-post-id="{{ post.id }}">
                 {% csrf_token %}
-                <button type="submit" class="action-btn {% if post.id in liked_post_ids %}liked{% endif %}">
-                    <i data-lucide="heart"></i>
-                    <span class="js-like-count">{{ post.likes_count|default:post.likes.count }}</span>
+                <button type="submit" class="action-btn {% if post.id in saved_post_ids %}saved{% endif %}">
+                    <i data-lucide="bookmark"></i>
+                    <span class="js-save-label">{% if post.id in saved_post_ids %}Saved{% else %}Save{% endif %}</span>
                 </button>
             </form>
-
-            <a href="{% url 'posts:detail' pk=post.pk %}#comments" class="action-btn">
-                <i data-lucide="message-circle"></i>
-                <span class="js-comment-count-{{ post.id }}">{{ post.comments_count|default:post.comments.count }}</span>
-            </a>
-        </div>
-
-        <form method="post" action="{% url 'interactions:toggle_save' post_id=post.id %}" class="js-save-form" data-post-id="{{ post.id }}">
-            {% csrf_token %}
-            <button type="submit" class="action-btn {% if post.id in saved_post_ids %}saved{% endif %}">
+        {% else %}
+            <div class="post-actions-left">
+                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="action-btn" title="Log in to like this post">
+                    <i data-lucide="heart"></i>
+                    <span>{{ post.likes_count|default:post.likes.count }}</span>
+                </a>
+                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="action-btn" title="Log in to comment">
+                    <i data-lucide="message-circle"></i>
+                    <span>{{ post.comments_count|default:post.comments.count }}</span>
+                </a>
+            </div>
+            <a href="{% url 'accounts:register' %}" class="action-btn" title="Register to save posts">
                 <i data-lucide="bookmark"></i>
-                <span class="js-save-label">{% if post.id in saved_post_ids %}Saved{% else %}Save{% endif %}</span>
-            </button>
-        </form>
+                <span>Save</span>
+            </a>
+        {% endif %}
     </div>
 
     {% if show_comments %}
         <div class="comments-section" id="comments">
             <div class="js-comments-list" data-post-id="{{ post.id }}">
-                {% for comment in post.comments.all %}
-                    <div class="comment-item" id="comment-{{ comment.id }}">
-                        {% include 'partials/avatar.html' with profile_user=comment.author size='sm' %}
-                        <div class="comment-bubble">
-                            <div class="comment-header">
-                                <a href="{% url 'profiles:detail' username=comment.author.username %}" class="comment-author">
-                                    {{ comment.author.profile.display_name }}
-                                </a>
-                                <div class="comment-meta-actions">
-                                    <span>{{ comment.created_at|timesince }} ago</span>
-                                    {% if comment.author == user %}
-                                        <a href="{% url 'interactions:edit_comment' comment_id=comment.id %}">Edit</a>
-                                        <form method="post" action="{% url 'interactions:delete_comment' comment_id=comment.id %}" class="js-delete-comment-form" data-post-id="{{ post.id }}" data-comment-id="{{ comment.id }}" style="display:inline;">
-                                            {% csrf_token %}
-                                            <button type="submit" style="background:none;border:none;color:var(--danger);cursor:pointer;padding:0;font-size:12px;">Delete</button>
-                                        </form>
-                                    {% endif %}
+                {% if user.is_authenticated %}
+                    {% for comment in post.comments.all %}
+                        <div class="comment-item" id="comment-{{ comment.id }}">
+                            {% include 'partials/avatar.html' with profile_user=comment.author size='sm' %}
+                            <div class="comment-bubble">
+                                <div class="comment-header">
+                                    <a href="{% url 'profiles:detail' username=comment.author.username %}" class="comment-author">
+                                        {{ comment.author.profile.display_name }}
+                                    </a>
+                                    <div class="comment-meta-actions">
+                                        <span>{{ comment.created_at|timesince }} ago</span>
+                                        {% if comment.author == user %}
+                                            <a href="{% url 'interactions:edit_comment' comment_id=comment.id %}">Edit</a>
+                                            <form method="post" action="{% url 'interactions:delete_comment' comment_id=comment.id %}" class="js-delete-comment-form" data-post-id="{{ post.id }}" data-comment-id="{{ comment.id }}" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" style="background:none;border:none;color:var(--danger);cursor:pointer;padding:0;font-size:12px;">Delete</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
                                 </div>
+                                <p class="comment-content">{{ comment.content }}</p>
                             </div>
-                            <p class="comment-content">{{ comment.content }}</p>
                         </div>
-                    </div>
-                {% empty %}
-                    <p class="text-muted text-sm js-no-comments">No comments yet. Be the first to share a thought!</p>
-                {% endfor %}
+                    {% empty %}
+                        <p class="text-muted text-sm js-no-comments">No comments yet. Be the first to share a thought!</p>
+                    {% endfor %}
+                {% else %}
+                    {% for comment in post.public_demo_comments %}
+                        <div class="comment-item" id="comment-{{ comment.id }}">
+                            {% include 'partials/avatar.html' with profile_user=comment.author size='sm' %}
+                            <div class="comment-bubble">
+                                <div class="comment-header">
+                                    <a href="{% url 'profiles:detail' username=comment.author.username %}" class="comment-author">
+                                        {{ comment.author.profile.display_name }}
+                                    </a>
+                                    <div class="comment-meta-actions">
+                                        <span>{{ comment.created_at|timesince }} ago</span>
+                                    </div>
+                                </div>
+                                <p class="comment-content">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted text-sm js-no-comments">No comments yet. Be the first to share a thought!</p>
+                    {% endfor %}
+                {% endif %}
             </div>
 
-            <form method="post" action="{% url 'interactions:add_comment' post_id=post.id %}" class="comment-form js-comment-form" data-post-id="{{ post.id }}">
-                {% csrf_token %}
-                <input type="text" name="content" class="form-input comment-input" placeholder="Write a comment..." maxlength="1000" required>
-                <button type="submit" class="btn btn-primary btn-sm">Post</button>
-            </form>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'interactions:add_comment' post_id=post.id %}" class="comment-form js-comment-form" data-post-id="{{ post.id }}">
+                    {% csrf_token %}
+                    <input type="text" name="content" class="form-input comment-input" placeholder="Write a comment..." maxlength="1000" required>
+                    <button type="submit" class="btn btn-primary btn-sm">Post</button>
+                </form>
+            {% else %}
+                <div class="public-comment-cta">
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> or
+                    <a href="{% url 'accounts:register' %}">register</a> to like, comment, and join the conversation.
+                </div>
+            {% endif %}
         </div>
     {% endif %}
 </article>

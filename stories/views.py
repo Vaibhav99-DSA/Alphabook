@@ -7,6 +7,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from posts.views import DEMO_USERNAMES
+
 from .forms import StoryForm
 from .models import Story, StoryView
 from .utils import get_story_tray_data
@@ -30,13 +32,20 @@ def create_story_view(request):
     return render(request, 'stories/create.html', {'form': form})
 
 
-@login_required
 def story_viewer_view(request, pk):
     story = (
         Story.objects.filter(pk=pk)
         .select_related('author', 'author__profile')
         .first()
     )
+
+    is_demo_story = (
+        story is not None
+        and story.author.username in DEMO_USERNAMES
+        and story.author.profile.bio.startswith('[Demo Community]')
+    )
+    if not request.user.is_authenticated and not is_demo_story:
+        return redirect('accounts:login')
 
     if story is None or story.is_expired:
         return render(
@@ -46,10 +55,10 @@ def story_viewer_view(request, pk):
             status=404,
         )
 
-    is_owner = story.author_id == request.user.id
+    is_owner = request.user.is_authenticated and story.author_id == request.user.id
 
-    # Record unique view for non-owners
-    if not is_owner:
+    # Record unique view for authenticated non-owners only
+    if request.user.is_authenticated and not is_owner:
         StoryView.objects.get_or_create(story=story, viewer=request.user)
 
     # All active stories by this author for progress bar & intra-author navigation
@@ -72,18 +81,19 @@ def story_viewer_view(request, pk):
         next_url = reverse('stories:view', kwargs={'pk': author_stories[current_index + 1].id})
 
     # If at boundary, link to previous / next author's story group
-    own_group, other_groups = get_story_tray_data(request.user)
-    ordered_groups = ([own_group] if own_group else []) + other_groups
-    group_ids = [g['author'].id for g in ordered_groups]
+    if request.user.is_authenticated:
+        own_group, other_groups = get_story_tray_data(request.user)
+        ordered_groups = ([own_group] if own_group else []) + other_groups
+        group_ids = [g['author'].id for g in ordered_groups]
 
-    if story.author_id in group_ids:
-        g_idx = group_ids.index(story.author_id)
-        if not prev_url and g_idx > 0:
-            prev_group = ordered_groups[g_idx - 1]
-            prev_url = reverse('stories:view', kwargs={'pk': prev_group['stories'][-1].id})
-        if not next_url and g_idx < len(ordered_groups) - 1:
-            next_group = ordered_groups[g_idx + 1]
-            next_url = reverse('stories:view', kwargs={'pk': next_group['first_story_id']})
+        if story.author_id in group_ids:
+            g_idx = group_ids.index(story.author_id)
+            if not prev_url and g_idx > 0:
+                prev_group = ordered_groups[g_idx - 1]
+                prev_url = reverse('stories:view', kwargs={'pk': prev_group['stories'][-1].id})
+            if not next_url and g_idx < len(ordered_groups) - 1:
+                next_group = ordered_groups[g_idx + 1]
+                next_url = reverse('stories:view', kwargs={'pk': next_group['first_story_id']})
 
     viewers = None
     views_count = None

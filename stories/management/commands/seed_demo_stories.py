@@ -2,9 +2,9 @@ import io
 import os
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -83,7 +83,7 @@ def _load_font(size, bold=False):
     return ImageFont.load_default()
 
 
-def _create_story_image(base_image_path, palette, tag, title, caption, username):
+def _create_story_image(base_image_bytes, palette, tag, title, caption, username):
     """Build a polished 720x1280 vertical story image using an existing photo when available."""
     width, height = 720, 1280
     c1, c2 = palette
@@ -106,9 +106,9 @@ def _create_story_image(base_image_path, palette, tag, title, caption, username)
     canvas = Image.alpha_composite(canvas.convert('RGBA'), overlay).convert('RGB')
 
     # If we have a real community photo, blend it softly in background and frame it sharply in center
-    if base_image_path and os.path.exists(base_image_path):
+    if base_image_bytes:
         try:
-            with Image.open(base_image_path) as src:
+            with Image.open(io.BytesIO(base_image_bytes)) as src:
                 src = src.convert('RGB')
                 # Soft blurred background layer
                 bg = src.copy()
@@ -195,9 +195,16 @@ class Command(BaseCommand):
         skipped_count = 0
 
         for username, config in DEMO_STORIES.items():
-            user = User.objects.filter(username=username).first()
+            user = User.objects.filter(username=username).select_related('profile').first()
             if not user:
                 self.stdout.write(self.style.WARNING(f'Account @{username} not found — skipping.'))
+                continue
+            if not user.profile.bio.startswith('[Demo Community]'):
+                self.stdout.write(
+                    self.style.WARNING(
+                        f'Account @{username} is missing [Demo Community] bio marker — skipping.'
+                    )
+                )
                 continue
 
             # Gather existing post images for this demo account to keep visuals relevant & distinct
@@ -218,15 +225,17 @@ class Command(BaseCommand):
                     # Refresh expired demo story cleanly without touching real user stories
                     existing.delete_with_file()
 
-                base_img_path = None
+                base_img_bytes = None
                 if post_images:
                     rel_path = post_images[idx % len(post_images)]
-                    candidate = os.path.join(settings.MEDIA_ROOT, rel_path)
-                    if os.path.exists(candidate):
-                        base_img_path = candidate
+                    try:
+                        with default_storage.open(rel_path, 'rb') as f:
+                            base_img_bytes = f.read()
+                    except Exception:
+                        base_img_bytes = None
 
                 img_bytes = _create_story_image(
-                    base_image_path=base_img_path,
+                    base_image_bytes=base_img_bytes,
                     palette=config['palette'],
                     tag=config['tag'],
                     title=title,
