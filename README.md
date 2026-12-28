@@ -1,97 +1,105 @@
-# ALPHABOOK
+# Alphabook
 
 **Connect. Share. Discover.**
 
-A modern, responsive full-stack social media web application built with **Python**, **Django**, **HTML5**, **CSS3**, and **JavaScript**.
+Alphabook is a Django-based social platform with profiles, posts, follows, comments, likes, bookmarks, notifications, and 24-hour Stories. Logged-out visitors can browse the clearly labelled demo community; account actions require sign-in.
 
 ## Features
 
-- **Authentication & Accounts:** Registration, login, logout, password change, profile editing, and account deletion with confirmation.
-- **Profiles & Follow System:** Customizable user profiles (avatar, bio, location, website), auto-created on signup, with follow/unfollow and follower/following counts.
-- **Posts & Media Uploads:** Create text, image, or combined posts with live image preview, automatic `#hashtag` extraction, editing, and owner-only deletion.
-- **Home Feed & Explore:** Three-column desktop dashboard showing followed users' posts newest-first with pagination, plus a public Explore grid.
-- **Search:** Search users by username/name, posts by caption, and hashtags using `#tag`.
-- **Social Interactions:** AJAX-powered likes, comments (add, edit, delete), and saved/bookmarked posts.
-- **Notifications:** Real-time unread count badge and dedicated notifications page for likes, comments, and follows.
-- **Responsive Design:** Clean teal (`#087E83`), deep teal (`#145C60`), beige (`#D9C7A3`), and warm cream (`#F6F1E8`) UI that adapts across desktop, tablet, and mobile.
+- Account registration, login, logout, profile editing, password change, and account deletion.
+- Login brute-force protection using django-axes (5 failed attempts; 1-hour cool-off).
+- Profiles, follower/following relationships, and profile avatars.
+- Text/image posts, hashtags, feed, Explore, and search.
+- Likes, comments, saved posts, and notifications.
+- 24-hour Stories with upload validation, viewer tracking, and expiry cleanup.
+- Public read-only landing-page preview using explicitly marked demo accounts.
+- PostgreSQL in production, SQLite for local development, Cloudinary for production uploads, and WhiteNoise for static files.
 
-## Tech Stack
+## Tech stack
 
-- **Backend:** Python 3.13, Django 5.2
-- **Database:** SQLite (development), PostgreSQL via `DATABASE_URL` (production)
-- **Static Files:** WhiteNoise
-- **Media Validation:** Pillow + extension/size checks (5 MB max)
-- **Frontend:** Django Templates, modular CSS3, vanilla JavaScript, Lucide Icons
+- Python 3.13
+- Django 5.2
+- PostgreSQL (production) / SQLite (local development)
+- Pillow, django-axes, WhiteNoise, Cloudinary
+- Django templates, CSS, and vanilla JavaScript
 
-## Folder Structure
-
-```
-ALPHABOOK/
-├── alphabook/          # Project settings, URLs, WSGI/ASGI
-├── accounts/           # Auth, registration, account settings
-├── profiles/           # User profiles, follow system, signals
-├── posts/              # Posts, feed, explore, search
-├── interactions/       # Likes, comments, saved posts
-├── notifications/      # Notifications and unread badge
-├── templates/          # Base layout, partials, and app templates
-├── static/
-│   ├── css/            # Modular stylesheets
-│   └── js/             # AJAX interaction scripts
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── manage.py
-```
-
-## Local Setup (Windows PowerShell)
+## Local setup (Windows PowerShell)
 
 ```powershell
-# 1. Create and activate virtual environment
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-
-# 2. Install dependencies
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-# 3. Copy environment template (optional for local SQLite)
 Copy-Item .env.example .env
-
-# 4. Run database migrations
 python manage.py migrate
-
-# 5. Start the development server
 python manage.py runserver
 ```
 
-Visit `http://127.0.0.1:8000/` in your browser.
+Open http://127.0.0.1:8000/.
 
-## Environment Variables
+For local development, leave `DATABASE_URL` empty to use SQLite. Keep real secrets and production connection strings out of Git.
 
-| Variable | Description | Default |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | Django cryptographic secret key | Generated if unset |
-| `DJANGO_DEBUG` | Enable debug mode (`True`/`False`) | `True` |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed hostnames | `localhost,127.0.0.1` |
-| `DATABASE_URL` | PostgreSQL connection URL (production) | SQLite locally |
-| `CSRF_TRUSTED_ORIGINS` | Comma-separated trusted HTTPS origins | Empty |
+## Environment variables
 
-## Deployment (Render)
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Long, random secret; required when DEBUG is false |
+| `DJANGO_DEBUG` | Set to `False` in production |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated full HTTPS origins |
+| `DATABASE_URL` | PostgreSQL connection URL; omit locally to use SQLite |
+| `CLOUDINARY_URL` | Cloudinary credentials for production media storage |
+| `PYTHON_VERSION` | Render runtime version (currently `3.13.17`) |
 
-1. Push the repository to GitHub (ensure `.env`, `.venv`, and `db.sqlite3` are ignored).
-2. Create a new **Web Service** on Render and connect the repository.
-3. Set **Build Command:**
-   ```bash
-   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
-   ```
-4. Set **Start Command:**
-   ```bash
-   gunicorn alphabook.wsgi:application
-   ```
-5. Add environment variables: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DATABASE_URL`, and `CSRF_TRUSTED_ORIGINS`.
+Never commit `.env`, credentials, database dumps, or user-uploaded media.
 
-## Running Tests
+## Render deployment
+
+Create a **Web Service** connected to this repository.
+
+**Build command**
+```bash
+pip install -r requirements.txt && python manage.py collectstatic --noinput
+```
+
+**Start command**
+```bash
+gunicorn alphabook.wsgi:application
+```
+
+Set the production environment variables listed above, including `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, and `CLOUDINARY_URL`.
+
+### Database migrations
+
+Do not run `migrate` as part of the Render build command. Apply reviewed migrations deliberately against the intended database, using a secure shell/session where the production `DATABASE_URL` is configured:
+
+```bash
+python manage.py migrate --plan
+python manage.py migrate
+```
+
+The login protection package (django-axes) requires its database migrations before login traffic is enabled. Back up production data before schema changes. Do not run production migrations using the isolated test settings.
+
+## Tests and checks
+
+Use the isolated test settings. They point to a separate SQLite test database and local file storage; they do not use the production database or Cloudinary.
 
 ```powershell
-python manage.py check
-python manage.py test
+python manage.py check --settings=alphabook.test_settings
+python manage.py makemigrations --check --dry-run --settings=alphabook.test_settings
+python manage.py test --settings=alphabook.test_settings
 ```
+
+A passing automated suite does not replace browser testing, security review, accessibility checks, or load testing.
+
+## Demo community
+
+Demo profiles and generated demo posts/Stories are seeded only when an administrator deliberately runs the management commands. Do not run seed commands against production unless that is explicitly intended. Demo accounts must remain clearly labelled as demo/automated accounts.
+
+## Current production limitations
+
+- The current Render free database is suitable for demonstration/testing only; confirm its current retention and expiry terms before relying on it for real users.
+- Email verification and password-reset email delivery require a configured email provider.
+- Reporting, blocking, moderation queues, and privacy controls are not yet a complete trust-and-safety system.
+- Responsiveness must be verified on actual devices and browsers; CSS breakpoints alone are not proof.
+- No load/performance test has been completed for real traffic.

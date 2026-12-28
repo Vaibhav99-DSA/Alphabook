@@ -1,4 +1,10 @@
-﻿from django.core.management.utils import get_random_secret_key
+import os
+
+# Keep test configuration isolated even when no developer .env file is present.
+os.environ.setdefault('DJANGO_DEBUG', 'True')
+os.environ.setdefault('DJANGO_SECRET_KEY', 'alphabook-test-only-secret-key-not-for-production')
+
+from django.core.management.utils import get_random_secret_key
 from .settings import *
 
 DEBUG = True
