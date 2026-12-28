@@ -100,12 +100,16 @@ def password_change_view(request):
 def delete_account_view(request):
     if request.method == 'POST':
         confirm = request.POST.get('confirm_username', '').strip()
-        if confirm == request.user.username:
+        current_password = request.POST.get('current_password', '')
+        if confirm == request.user.username and request.user.check_password(current_password):
             user = request.user
             logout(request)
             user.delete()
             messages.info(request, 'Your Alphabook account has been permanently deleted.')
             return redirect('home')
-        messages.error(request, 'Username did not match. Account was not deleted.')
+        if confirm != request.user.username:
+            messages.error(request, 'Username did not match. Account was not deleted.')
+        else:
+            messages.error(request, 'Current password is incorrect. Account was not deleted.')
 
     return render(request, 'accounts/delete_account.html')
